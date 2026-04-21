@@ -1,4 +1,4 @@
-package com.example.labaa1.ui.screens.theme
+package com.example.labaa1.ui.theme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
@@ -267,4 +267,3 @@ fun AppTheme(
         content = content
     )
 }
-

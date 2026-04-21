@@ -1,50 +1,51 @@
-package com.example.labaa1.datetime
+package com.example.labaa1.data
 
-import kotlin.time.Clock
+import co.touchlab.kermit.Logger
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Instant
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
-import co.touchlab.kermit.Logger
-import kotlinx.datetime.toInstant
-class DateTimeServiceImpl : DateTimeService {
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+class TimeZoneHelperImpl : TimeZoneHelper {
     override fun getTimeZoneStrings(): List<String> {
-        return TimeZone.availableZoneIds.sorted()
+        return TimeZone.Companion.availableZoneIds.sorted()
     }
 
     override fun currentTime(): String {
         val currentMoment: Instant = Clock.System.now()
         val dateTime: LocalDateTime = currentMoment
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+            .toLocalDateTime(TimeZone.Companion.currentSystemDefault())
         return formatDateTime(dateTime)
     }
 
     override fun currentTimeZone(): String {
-        val currentTimeZone = TimeZone.currentSystemDefault()
+        val currentTimeZone = TimeZone.Companion.currentSystemDefault()
         return currentTimeZone.toString()
     }
 
     override fun hoursFromTimeZone(otherTimeZoneId: String): Double {
-        val currentTimeZone = TimeZone.currentSystemDefault()
+        val currentTimeZone = TimeZone.Companion.currentSystemDefault()
         val currentUTCInstant: Instant = Clock.System.now()
-        val otherTimeZone = TimeZone.of(otherTimeZoneId)
+        val otherTimeZone = TimeZone.Companion.of(otherTimeZoneId)
         val currentDateTime: LocalDateTime = currentUTCInstant.toLocalDateTime(currentTimeZone)
         val currentOtherDateTime: LocalDateTime = currentUTCInstant.toLocalDateTime(otherTimeZone)
         return abs((currentDateTime.hour - currentOtherDateTime.hour) * 1.0)
     }
 
     override fun getTime(timezoneId: String): String {
-        val timezone = TimeZone.of(timezoneId)
+        val timezone = TimeZone.Companion.of(timezoneId)
         val currentMoment: Instant = Clock.System.now()
         val dateTime: LocalDateTime = currentMoment.toLocalDateTime(timezone)
         return formatDateTime(dateTime)
     }
 
     override fun getDate(timezoneId: String): String {
-        val timezone = TimeZone.of(timezoneId)
+        val timezone = TimeZone.Companion.of(timezoneId)
         val currentMoment: Instant = Clock.System.now()
         val dateTime: LocalDateTime = currentMoment.toLocalDateTime(timezone)
         return "${dateTime.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }}, " +
@@ -58,11 +59,11 @@ class DateTimeServiceImpl : DateTimeService {
     ): List<Int> {
         val goodHours = mutableListOf<Int>()
         val timeRange = IntRange(max(0, startHour), min(23, endHour))
-        val currentTimeZone = TimeZone.currentSystemDefault()
+        val currentTimeZone = TimeZone.Companion.currentSystemDefault()
         for (hour in timeRange) {
             var isGoodHour = false
             for (zone in timezoneStrings) {
-                val timezone = TimeZone.of(zone)
+                val timezone = TimeZone.Companion.of(zone)
                 if (timezone == currentTimeZone) {
                     continue
                 }
@@ -73,11 +74,11 @@ class DateTimeServiceImpl : DateTimeService {
                         otherTimeZone = timezone
                     )
                 ) {
-                    Logger.d("Hour $hour is not valid for time range")
+                    Logger.Companion.d("Hour $hour is not valid for time range")
                     isGoodHour = false
                     break
                 } else {
-                    Logger.d("Hour $hour is Valid for time range")
+                    Logger.Companion.d("Hour $hour is Valid for time range")
                     isGoodHour = true
                 }
             }
@@ -127,7 +128,7 @@ class DateTimeServiceImpl : DateTimeService {
         )
         val localInstant = otherDateTimeWithHour.toInstant(currentTimeZone)
         val convertedTime = localInstant.toLocalDateTime(otherTimeZone)
-        Logger.d("Hour $hour in Time Range ${otherTimeZone.id} is ${convertedTime.hour}")
+        Logger.Companion.d("Hour $hour in Time Range ${otherTimeZone.id} is ${convertedTime.hour}")
         return convertedTime.hour in timeRange
     }
 }

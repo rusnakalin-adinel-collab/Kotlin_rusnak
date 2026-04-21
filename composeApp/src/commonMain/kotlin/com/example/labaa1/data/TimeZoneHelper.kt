@@ -1,7 +1,6 @@
-package com.example.labaa1.datetime
-import kotlinx.datetime.LocalDateTime
+package com.example.labaa1.data
 
-interface DateTimeService {
+interface TimeZoneHelper {
     fun getTimeZoneStrings(): List<String>
     fun currentTime(): String
     fun currentTimeZone(): String

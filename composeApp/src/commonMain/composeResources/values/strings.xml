@@ -3,12 +3,9 @@
     <string name="buttons">Buttons</string>
     <string name="checkboxes">Checkboxes</string>
     <string name="back">Back</string>
-    <string name="chips">Chips</string>
-    <string name="dialog">Dialog</string>
-    <string name="divider">Divider</string>
-    <string name="progress_bar">Progress Bar</string>
-    <string name="radio_buttons">Radio Buttons</string>
-    <string name="switch_comp">Switch</string>
-    <string name="datepicker">Datepicker Dialog</string>
-    <string name="timepicker">Timepicker Dialog</string>
+    <string name="add">Add</string>
+    <string name="cancel">Cancel</string>
+    <string name="world_clocks">World Clocks</string>
+    <string name="find_meeting">Find Meeting Time</string>
+    <string name="done">Done</string>
 </resources>
