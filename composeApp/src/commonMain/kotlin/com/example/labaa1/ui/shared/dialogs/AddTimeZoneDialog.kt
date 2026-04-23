@@ -29,7 +29,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import com.example.labaa1.data.TimeZoneHelper
@@ -38,27 +37,31 @@ import labaa1.composeapp.generated.resources.Res
 import labaa1.composeapp.generated.resources.add
 import labaa1.composeapp.generated.resources.cancel
 
+
+@Composable
+expect fun AddTimeDialogWrapper(onDismiss: () -> Unit, content: @Composable () -> Unit)
+
 @Composable
 internal fun AddTimeZoneDialog(
     onAdd: (List<String>) -> Unit,
     onDismiss: () -> Unit
-) = Dialog(
-    onDismissRequest = onDismiss
 ) {
 
     val timezoneHelper: TimeZoneHelper = TimeZoneHelperImpl()
 
-    Surface(
-        border = BorderStroke(width = 1.dp, color = Color.Black),
-        shape = RoundedCornerShape(8.dp),
-        shadowElevation = 8.dp,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier
+    AddTimeDialogWrapper(onDismiss) {
+
+        Surface(
+            border = BorderStroke(width = 1.dp, color = Color.Black),
+            shape = RoundedCornerShape(8.dp),
+            shadowElevation = 8.dp,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
-        ) {
+            ) {
             val timeZoneStrings by remember {
                 mutableStateOf(
                     timezoneHelper.getTimeZoneStrings().toList()
@@ -81,7 +84,8 @@ internal fun AddTimeZoneDialog(
                     if (searchValue.value.isEmpty()) {
                         return@OutlinedTextField
                     }
-                    val index = searchZones(searchValue.value, timeZoneStrings = timeZoneStrings)
+                    val index =
+                        searchZones(searchValue.value, timeZoneStrings = timeZoneStrings)
                     if (index != -1) {
                         coroutineScope.launch {
                             listState.animateScrollToItem(index)
@@ -97,68 +101,67 @@ internal fun AddTimeZoneDialog(
                             tint = MaterialTheme.colorScheme.secondary,
                             contentDescription = "Cancel",
                         )
+                        }
                     }
-                }
             )
-            DisposableEffect(Unit) {
-                focusRequester.requestFocus()
-                onDispose { }
-            }
-            Spacer(modifier = Modifier.size(16.dp))
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(150.dp),
-                contentPadding = PaddingValues(16.dp),
-                state = listState,
-
-                ) {
-                itemsIndexed(timeZoneStrings) { i, timezone ->
-                    Surface(
-                        modifier = Modifier
-                            .padding(8.dp)
-                            .fillMaxWidth(),
-                        color = if (isSelected(selectedStates, i))
-                            MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.background
-
+                DisposableEffect(Unit) {
+                    focusRequester.requestFocus()
+                    onDispose { }
+                }
+                Spacer(modifier = Modifier.size(16.dp))
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(150.dp),
+                    contentPadding = PaddingValues(16.dp),
+                    state = listState,
                     ) {
-                        Row(
+                    itemsIndexed(timeZoneStrings) { i, timezone ->
+                        Surface(
                             modifier = Modifier
-                                .toggleable(
-                                    value = isSelected(selectedStates, i),
-                                    onValueChange = {
-                                        selectedStates[i] = it
-                                    })
+                                .padding(8.dp)
                                 .fillMaxWidth(),
+                            color = if (isSelected(selectedStates, i))
+                                MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.background
                         ) {
-                            Text(timezone)
+                            Row(
+                                modifier = Modifier
+                                    .toggleable(
+                                        value = isSelected(selectedStates, i),
+                                        onValueChange = {
+                                            selectedStates[i] = it
+                                        })
+                                    .fillMaxWidth(),
+                            ) {
+                                Text(timezone)
+                            }
                         }
                     }
                 }
-            }
-            Spacer(modifier = Modifier.size(16.dp))
-            Row(
-                modifier = Modifier.align(Alignment.End),
-            ) {
-                Button(
-                    onClick = {
-                        onDismiss()
-                    }
-                ) {
-                    Text(text = stringResource(Res.string.cancel))
-                }
                 Spacer(modifier = Modifier.size(16.dp))
-                Button(
-                    onClick = {
-                        onAdd(
-                            getTimezones(
-                                selectedStates = selectedStates,
-                                timeZoneStrings = timeZoneStrings
-                            )
-                        )
-                    }
+                Row(
+                    modifier = Modifier.align(Alignment.End),
                 ) {
-                    Text(text = stringResource(Res.string.add))
+                    Button(
+                        onClick = {
+                            onDismiss()
+                        }
+                    ) {
+                        Text(text = stringResource(Res.string.cancel))
+                    }
+                    Spacer(modifier = Modifier.size(16.dp))
+                    Button(
+                        onClick = {
+                            onAdd(
+                                getTimezones(
+                                    selectedStates = selectedStates,
+                                    timeZoneStrings = timeZoneStrings
+                                )
+                            )
+                        }
+                    ) {
+                        Text(text = stringResource(Res.string.add))
+                    }
                 }
             }
         }
