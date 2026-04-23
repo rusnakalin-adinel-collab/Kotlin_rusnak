@@ -19,6 +19,10 @@ import org.jetbrains.compose.resources.stringResource
 import com.example.labaa1.ui.shared_mobile.main.MainScreen
 import labaa1.composeapp.generated.resources.Res
 import labaa1.composeapp.generated.resources.app_name
+import labaa1.composeapp.generated.resources.close
+import labaa1.composeapp.generated.resources.exit
+import labaa1.composeapp.generated.resources.file
+import labaa1.composeapp.generated.resources.new
 
 data class WindowInfo(val windowName: String, val windowState: WindowState)
 
@@ -44,29 +48,35 @@ fun main() = application {
             title = windowList[i].windowName
         ) {
             MenuBar {
-                Menu("File", mnemonic = 'F') {
-                    val nextWindowState = rememberWindowState()
+                Menu(stringResource(Res.string.file), mnemonic = 'F') {
                     val windowsName = stringResource(Res.string.app_name, windowCount)
+                    val nextWindowState = rememberWindowState()
                     Item(
-                        "New", onClick = {
+                        text = stringResource(Res.string.new),
+                        onClick = {
                             windowCount++
                             windowList.add(
                                 WindowInfo(
                                     windowName = windowsName,
-                                    nextWindowState
+                                    windowState = nextWindowState
                                 )
                             )
-                        }, shortcut = KeyShortcut(
-                            Key.N, ctrl = true
-                        )
+                        },
+                        shortcut = KeyShortcut(Key.N, ctrl = true)
                     )
-                    Item("Close", onClick = {
-                        windowList.removeAt(i)
 
-                    }, shortcut = KeyShortcut(Key.W, ctrl = true))
-                    Separator()
                     Item(
-                        "Exit",
+                        text = stringResource(Res.string.close),
+                        onClick = {
+                            windowList.removeAt(i)
+                        },
+                        shortcut = KeyShortcut(Key.W, ctrl = true)
+                    )
+
+                    Separator()
+
+                    Item(
+                        text = stringResource(Res.string.exit),
                         onClick = { windowList.clear() },
                         shortcut = KeyShortcut(Key.Q, ctrl = true)
                     )
